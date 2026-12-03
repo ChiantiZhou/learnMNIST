@@ -1,6 +1,7 @@
 ---
 title: learnMNIST vignette 1
 ---
+
 ```{r chk1}
 library(caret)
 library(dslabs)
@@ -16,10 +17,23 @@ table(cl1$cluster-1, allm$train$labels)
 mydf = data.frame(y = ifelse(allm$train$labels==4, 1, 0), pca$x)
 m1 = glm(y~., data=mydf, family="binomial")
 summary(m1)
-boxplot(split(predict(m1, type="response"), mydf$y))
+boxplot(split(predict(m1, type="response"), mydf$y),
+        names=c("Other digits", "Digit 4"),
+        ylab="Predicted probability of being a 4")
 ```
+
+## The 16 highest-scoring images
+
 ```{r dig}
 par(mfrow=c(4,4), mar=c(3,2,2,2))
 tail(order(predict(m1, type="response")), 16) -> inds
-for (i in 1:16)image(im1 <- matrix(allm$train$images[inds[i],], 28)[,28:1])
+
+num_fours = sum(allm$train$labels[inds] == 4)
+cat(num_fours, "of these 16 images are labeled 4.\n")
+
+for (i in 1:16) {
+  im1 = matrix(allm$train$images[inds[i],], 28)[,28:1]
+  image(im1, axes=FALSE)
+}
 ```
+#### I labeled the two groups in the boxplot so it is easier to compare the model’s predictions for actual 4s and other digits. I also counted how many of the 16 highest-scoring images were actually 4s, because some handwritten digits are hard to identify by eye. Finally, I removed the axis ticks so the images are easier to look at.
